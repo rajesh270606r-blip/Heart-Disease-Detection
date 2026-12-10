@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Disease Prediction</title>
+  <link rel="icon" type="image/png" href="static/logo.png" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+  <style>
+    body {
+      display: flex;
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      /* Background for the glassy effect */
+      background-image: url('static/background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed; /* Ensures background stays put */
+      color: #fff; /* Default text color for the glassy elements */
+    }
+
+    /* Glassmorphism Styles */
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border-radius: 16px;
+    }
+
+    .sidebar {
+      width: 250px;
+      padding-top: 20px;
+      /* Apply glass effect */
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    .sidebar a {
+      display: block;
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Lighter border for contrast */
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .content {
+      flex-grow: 1;
+      padding: 25px;
+      overflow-y: auto;
+    }
+    .main-content {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      max-width: 500px;
+      width: 200%;
+      transform: translateX(-100px); /* Shift left by 30px */
+      /* Apply glass effect and override old styles */
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border-radius: 16px;
+    }
+    .card h1 {
+      color: #fff; /* White text for visibility */
+      font-size: 2rem;
+      margin-bottom: 28px;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.02em;
+    }
+ .graph-container {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  border-radius: 16px;
+  padding: 20px;
+  min-height: 580px; /* increased a bit for image height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.2rem;
+  color: #fff;
+  max-width: 100%;
+}
+
+.graph-container img {
+  width: 100%;         /* image fills container width */
+  max-width: 1400px;   /* increased max width for bigger image */
+  height: 500px;       /* increased height for a larger display */
+  object-fit: contain; /* maintain aspect ratio without cropping */
+  display: block;
+  margin: 0 auto;
+}
+
+
+    .section {
+      display: none;
+    }
+    .btn-custom {
+      background-color: rgba(52, 152, 219, 0.6);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-custom:hover {
+      background-color: rgba(41, 128, 185, 0.8);
+      color: #fff;
+    }
+    .form-label, .form-control {
+        color: #fff;
+    }
+    .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+    }
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-color: rgba(52, 152, 219, 0.6);
+        box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+    }
+    
+    /* Footer */
+    footer {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.95em;
+      text-align: center;
+      padding: 10px 0 5px 0;
+      z-index: 9999;
+      box-shadow: 0 -1px 3px rgba(0,0,0,0.1);
+    }
+    footer a {
+        color: #ffe082;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+<a class="active" onclick="showSection('upload')">Upload Image</a>
+
+<a onclick="showSection('chart0')">Confusion Matrix</a>
+<a onclick="showSection('chart1')">Confusion Matrix on Test Set</a>
+<a onclick="showSection('chart2')"> Training and validation accuracy and loss</a>
+
+
+<a onclick="showSection('chart3')">Multi-Class Precision-Recall Curve</a>
+<a onclick="showSection('chart4')">ROC Curve</a>
+
+<a onclick="showSection('chart5')">Feature - Label Correlation</a>
+
+<a onclick="showSection('chart6')">Class Distribution in Dataset</a>
+
+
+<a onclick="showSection('chart7')">3D T-SNE Visualization of Test Set Features</a>
+
+  </div>
+  <div class="content">
+    <div id="upload" class="section" style="display:block;">
+      <div class="container main-content">
+        <div class="row justify-content-center">
+          <div class="col-md-6">
+            <div class="card p-4 shadow">
+              <h1 class="text-center mb-4">Upload an Image for Classification</h1>
+              <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                  <label for="image" class="form-label">Choose image file:</label>
+                  <input type="file" class="form-control" id="image" name="image" accept="image/*" required>
+                </div>
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-custom">Classify</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="chart0" class="section graph-container">
+      <h4>Confusion Matrix</h4>
+      <img src="static/confusion.png" alt="Train and Validation Loss Graph">
+    </div>
+    <div id="chart1" class="section graph-container">
+      <h4>Confusion MatriX on Test Set</h4>
+      <img src="static/confusion_test.png" alt="Train and Validation Accuracy Graph">
+    </div>
+    <div id="chart2" class="section graph-container">
+      <h4>Training accuracy and loss & Validation accuracy and loss</h4>
+      <img src="static/Training and validation.png" alt="Model Test Accuracy Bar">
+    </div>
+    <div id="chart3" class="section graph-container">
+      <h4>Multi-Class Precision - Recall Curve</h4>
+      <img src="static/multiclass.png" alt="Confusion Matrix Heatmap">
+    </div>
+    <div id="chart4" class="section graph-container">
+      <h4>ROC Curve</h4>
+      <img src="static/ROC.png" alt="Classification Report Metrics Bar Chart">
+    </div>
+    <div id="chart5" class="section graph-container">
+      <h4>Feature - Label Correlation</h4>
+      <img src="static/featurelabel.png" alt="Multiclass Precision-Recall Curve">
+    </div>
+    <div id="chart7" class="section graph-container">
+      <h4>3D t-SNE Visualization of Test Set Features</h4>
+      <div style="display:grid; grid-template-columns:1fr; gap: 10px;">
+        <div style="text-align:center; border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px;">
+          <img src="static/3Dt-sne.png" alt="Misclassified Image 1" />
+        </div>
+      </div>
+    </div>
+    <div id="chart6" class="section graph-container">
+      <h4>Class Distribution in Dataset</h4>
+      <div style="display:grid; grid-template-columns: 1fr; gap: 10px;">
+        <div style="text-align:center; border: 1px solid rgba(255, 255, 255, 0.1); padding: 5px;">
+          <img src="static/class.png" alt="T-SNE Feature Vectors" />
+        </div>
+      </div>
+    </div>
+  
+    <footer style="
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.95em;
+      text-align: center;
+      padding: 10px 0 5px 0;
+      z-index: 9999;
+      box-shadow: 0 -1px 3px rgba(0,0,0,0.1);
+    ">
+      <span style="font-size: 1.1em;">©</span>
+      <a 
+        href="https://tripletechsoft.org/" 
+        target="_blank" 
+        style="display: inline-block; margin: 0 4px; color: #ffe082; font-weight: bold; text-decoration: none; border: none; background: #222; border-radius: 5px; padding: 1px 8px; cursor: pointer; transition: background 0.2s;">
+        TripleTechSoft
+      </a>
+      All Rights Reserved. Designed uniquely.
+    </footer>
+    </div>
+  
+  <script>
+    const links = document.querySelectorAll('.sidebar a');
+    const sections = document.querySelectorAll('.section');
+    function showSection(sectionId) {
+      links.forEach(link => link.classList.remove('active'));
+      links.forEach(link => {
+        if(link.getAttribute('onclick').includes(sectionId)) link.classList.add('active');
+      });
+      sections.forEach(section => section.style.display = 'none');
+      document.getElementById(sectionId).style.display = 'block';
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+```

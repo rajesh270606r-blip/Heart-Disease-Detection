@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Classification Result</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      background-attachment: fixed;
+      padding-top: 60px;
+      background-image: url('static/background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .result-container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 32px 0 rgba(135, 31, 31, 0.37);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 32px 28px 28px 28px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    h1 {
+      color: #ff0000;
+      margin-bottom: 26px;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 20px rgba(44, 62, 80, 0.13);
+    }
+    .btn-back {
+      background: linear-gradient(90deg, #79c2ff 20%, #b693fe 80%);
+      border-radius: 24px;
+      color: #fff;
+      padding: 10px 34px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.3s ease;
+      margin-top: 26px;
+      border: none;
+      box-shadow: 0 2px 12px rgba(52, 152, 219, 0.15);
+    }
+    .btn-back:hover {
+      background: #6C63FF;
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(44, 62, 80, 0.14);
+    }
+    .result-image {
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(52, 152, 219, 0.13);
+      max-width: 96%;
+      margin-top: 18px;
+      border: 2px solid rgba(13, 110, 253, 0.18);
+    }
+    .result-details p {
+      font-size: 1.08rem;
+      margin: 13px 0;
+      color: #ff8000;
+      letter-spacing: 0.01em;
+    }
+    .details-table {
+      margin: 0 auto;
+      margin-top: 24px;
+    }
+    .table.details-table {
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(33, 37, 41, 0.07);
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+    .table-bordered.details-table th,
+    .table-bordered.details-table td {
+      vertical-align: middle;
+      text-align: center;
+      border: 1px solid rgba(111, 66, 193, 0.18);
+      background: rgba(245, 247, 250, 0.75);
+      font-size: 1.06em;
+      font-weight: 500;
+      padding: 0.65em 0.8em;
+    }
+    h3 {
+      color: #ff0000;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      margin-top: 28px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    footer {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      background: rgba(33, 37, 41, 0.75);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 0.99em;
+      text-align: center;
+      padding: 11px 0 6px 0;
+      z-index: 9999;
+      box-shadow: 0 -2px 12px rgba(32, 41, 135, 0.09);
+      letter-spacing: 0.01em;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    footer a {
+      color: #ffe082;
+      font-weight: bold;
+      text-decoration: none;
+      border: none;
+      background: #222;
+      border-radius: 6px;
+      padding: 2px 10px;
+      margin: 0 5px;
+      transition: background 0.18s;
+      box-shadow: 0 1px 4px rgba(33, 37, 41, 0.08);
+    }
+    footer a:hover {
+      background: #333;
+      color: #fff8dc;
+    }
+    @media (max-width: 768px) {
+      .result-container {
+        padding: 14px 8px 18px 8px;
+        max-width: 95vw;
+      }
+      .result-image {
+        max-width: 99vw;
+        margin-top: 8px;
+      }
+      table.details-table th, 
+      table.details-table td {
+        font-size: 0.92em;
+        padding: 0.35em 0.6em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="result-container shadow">
+    <h1>Classification Result</h1>
+    <div class="result-details">
+      <p><strong>Predicted Class (Index):</strong> {{ class_idx }}</p>
+      <p><strong>Predicted Label:</strong> {{ label }}</p>
+      <p><strong>Model Accuracy:</strong> {{ accuracy }}%</p>
+<table class="table table-bordered details-table">
+  <tr><th>Meaning</th><td>{{ detail['Meaning'] }}</td></tr>
+  <tr><th>Notes</th><td>{{ detail['Notes'] }}</td></tr>
+</table>
+
+    </div>
+    <h3>Uploaded Image:</h3>
+    <img src="{{ url_for('static', filename='uploaded_image.jpg') }}" alt="Uploaded Image" class="result-image" width="500" />
+    <br />
+    <a href="/" class="btn-back">Upload another image</a>
+  </div>
+
+  <footer>
+    <span style="font-size: 1.08em;">©</span>
+    <a href="https://www.skysparknova.com/" target="_blank">SkySpark Nova</a>
+    All Rights Reserved. Designed uniquely.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
